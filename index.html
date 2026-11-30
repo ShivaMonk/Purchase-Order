@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Supplier & Importer Portal Demo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">SupplyFlow<small>Supplier & Import Portal</small></div>
+    <div class="nav" id="nav">
+      <button class="active" data-view="dashboard">Dashboard</button>
+      <button data-view="suppliers">Suppliers</button>
+      <button data-view="products">Products</button>
+      <button data-view="orders">Orders</button>
+      <button data-view="shipments">Shipments</button>
+      <button data-view="payments">Payments</button>
+      <button data-view="issues">Issues</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <input class="search" placeholder="Search PO, SKU, supplier, container..."/>
+      <div class="top-actions">
+        <button class="pill" id="roleToggle">Importer View</button>
+        <button class="pill">3 Alerts</button>
+        <button class="pill">RP</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <section class="view active" id="dashboard">
+        <div class="page-head">
+          <div><h1>Dashboard</h1><p>Everything needing attention in one place.</p></div>
+          <button class="btn primary" onclick="openOrder()">+ New Purchase Order</button>
+        </div>
+        <div class="grid cards">
+          <div class="card metric"><div class="k">OPEN ORDERS</div><div class="v">18</div></div>
+          <div class="card metric"><div class="k">IN PRODUCTION</div><div class="v">11</div></div>
+          <div class="card metric"><div class="k">READY TO SHIP</div><div class="v">4</div></div>
+          <div class="card metric"><div class="k">IN TRANSIT</div><div class="v">6</div></div>
+          <div class="card metric"><div class="k">PAYMENTS DUE</div><div class="v">$42k</div></div>
+          <div class="card metric"><div class="k">OPEN ISSUES</div><div class="v">3</div></div>
+        </div>
+        <div class="grid two" style="margin-top:16px">
+          <div class="card">
+            <div class="section-title">Needs Attention</div>
+            <div class="alert"><span class="dot red"></span><div><b>PO-1085 production delayed 6 days</b><div class="small">ABC Manufacturing - new ready date 24 Sep</div></div></div>
+            <div class="alert"><span class="dot orange"></span><div><b>Balance payment due tomorrow</b><div class="small">PO-1077 - USD 18,400</div></div></div>
+            <div class="alert"><span class="dot blue"></span><div><b>QC approval required</b><div class="small">PO-1091 - 3 product lines</div></div></div>
+            <div class="alert"><span class="dot orange"></span><div><b>Packing list missing</b><div class="small">SHIP-026 - container planned this week</div></div></div>
+          </div>
+          <div class="card">
+            <div class="section-title">Upcoming</div>
+            <div class="kpi-list">
+              <div class="row"><span>PO-1085 Ready</span><b>24 Sep</b></div>
+              <div class="row"><span>PO-1091 QC</span><b>26 Sep</b></div>
+              <div class="row"><span>MSCU1234567 ETA</span><b>19 Oct</b></div>
+              <div class="row"><span>Balance Payments</span><b>$42,350</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="section-title">Recent Purchase Orders</div>
+          <table>
+            <thead><tr><th>PO</th><th>Supplier</th><th>Value</th><th>Production</th><th>Ready</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr class="clickable" onclick="openOrder()"><td><b>PO-1085</b></td><td>ABC Manufacturing</td><td>$38,500</td><td><div class="progress"><span style="width:75%"></span></div></td><td>24 Sep</td><td><span class="badge orange">Delayed</span></td></tr>
+              <tr><td><b>PO-1091</b></td><td>Sunrise Electronics</td><td>$21,800</td><td><div class="progress"><span style="width:100%"></span></div></td><td>26 Sep</td><td><span class="badge blue">QC</span></td></tr>
+              <tr><td><b>PO-1077</b></td><td>Ocean Tools</td><td>$26,300</td><td><div class="progress"><span style="width:100%"></span></div></td><td>Ready</td><td><span class="badge green">Ready to Ship</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="suppliers">
+        <div class="page-head"><div><h1>Suppliers</h1><p>Simple supplier list and performance overview.</p></div><button class="btn primary">+ Add Supplier</button></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Supplier</th><th>Country</th><th>Category</th><th>Open POs</th><th>Score</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><b>ABC Manufacturing</b><div class="small">John Chen</div></td><td>China</td><td>Tools & Pumps</td><td>5</td><td>91%</td><td><span class="badge green">Active</span></td></tr>
+              <tr><td><b>Sunrise Electronics</b></td><td>China</td><td>Electronics</td><td>3</td><td>88%</td><td><span class="badge green">Active</span></td></tr>
+              <tr><td><b>Ocean Tools</b></td><td>China</td><td>Tools</td><td>2</td><td>84%</td><td><span class="badge blue">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="products">
+        <div class="page-head"><div><h1>Products</h1><p>Master SKU information, pricing and packaging data.</p></div><button class="btn primary">+ Add Product</button></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>SKU</th><th>Product</th><th>Supplier</th><th>Cost</th><th>MOQ</th><th>CBM</th><th>Certificate</th></tr></thead>
+            <tbody>
+              <tr><td><b>SP2018</b></td><td>750W Jet Water Pump</td><td>ABC Manufacturing</td><td>$45.00</td><td>50</td><td>0.030</td><td><span class="badge green">Available</span></td></tr>
+              <tr><td><b>SP3123</b></td><td>Extension Pole</td><td>Ocean Tools</td><td>$18.50</td><td>100</td><td>0.012</td><td><span class="badge green">Available</span></td></tr>
+              <tr><td><b>SP4201</b></td><td>Type 1 EV Charger</td><td>Sunrise Electronics</td><td>$68.00</td><td>30</td><td>0.018</td><td><span class="badge orange">Review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="orders">
+        <div class="page-head"><div><h1>Purchase Orders</h1><p>One list for all supplier orders.</p></div><button class="btn primary" onclick="openOrder()">+ Create PO</button></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>PO</th><th>Supplier</th><th>Value</th><th>Progress</th><th>Ready Date</th><th>Payment</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr class="clickable" onclick="openOrder()"><td><b>PO-1085</b></td><td>ABC Manufacturing</td><td>$38,500</td><td>75%</td><td>24 Sep</td><td>30% paid</td><td><span class="badge orange">Production</span></td></tr>
+              <tr><td><b>PO-1091</b></td><td>Sunrise Electronics</td><td>$21,800</td><td>100%</td><td>26 Sep</td><td>30% paid</td><td><span class="badge blue">QC</span></td></tr>
+              <tr><td><b>PO-1077</b></td><td>Ocean Tools</td><td>$26,300</td><td>100%</td><td>Ready</td><td>Balance due</td><td><span class="badge green">Ready</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="shipments">
+        <div class="page-head"><div><h1>Shipments</h1><p>Containers, ETD/ETA and shipping status.</p></div><button class="btn primary">+ Create Shipment</button></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Shipment</th><th>Container</th><th>Route</th><th>ETD</th><th>ETA</th><th>CBM</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><b>SHIP-026</b></td><td>MSCU1234567</td><td>Shanghai -> Lyttelton</td><td>30 Sep</td><td>19 Oct</td><td>68.4</td><td><span class="badge blue">Booked</span></td></tr>
+              <tr><td><b>SHIP-024</b></td><td>CMAU7654321</td><td>Ningbo -> Lyttelton</td><td>16 Sep</td><td>05 Oct</td><td>71.2</td><td><span class="badge green">In Transit</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="payments">
+        <div class="page-head"><div><h1>Payments</h1><p>Deposits, balances and due dates.</p></div><button class="btn primary">+ Record Payment</button></div>
+        <div class="grid three">
+          <div class="card metric"><div class="k">DUE THIS WEEK</div><div class="v">$42,350</div></div>
+          <div class="card metric"><div class="k">PAID THIS MONTH</div><div class="v">$81,200</div></div>
+          <div class="card metric"><div class="k">OVERDUE</div><div class="v">$0</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <table>
+            <thead><tr><th>PO</th><th>Supplier</th><th>Type</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>PO-1077</td><td>Ocean Tools</td><td>Balance</td><td>$18,400</td><td>21 Aug</td><td><span class="badge orange">Due</span></td></tr>
+              <tr><td>PO-1085</td><td>ABC Manufacturing</td><td>Balance</td><td>$26,950</td><td>24 Sep</td><td><span class="badge blue">Upcoming</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="issues">
+        <div class="page-head"><div><h1>Issues & Claims</h1><p>Problems that need supplier action.</p></div><button class="btn primary">+ Create Issue</button></div>
+        <div class="grid two">
+          <div class="card issue-card"><b>CL-018 - Damaged pump casings</b><div class="small">PO-1062 / 12 pcs / Supplier reviewing</div></div>
+          <div class="card issue-card"><b>CL-021 - Short quantity</b><div class="small">PO-1070 / 6 pcs / Credit requested</div></div>
+        </div>
+      </section>
+
+      <section class="view" id="poWorkspace">
+        <div class="page-head">
+          <div>
+            <button class="btn light" onclick="showView('orders')">← Orders</button>
+            <h1 style="margin-top:12px">PO-1085</h1>
+            <p>ABC Manufacturing - FOB Guangzhou</p>
+          </div>
+          <div><button class="btn light">Download PO</button> <button class="btn primary">Message Supplier</button></div>
+        </div>
+        <div class="po-summary">
+          <div class="summary-box"><div class="label">ORDER VALUE</div><div class="value">USD 38,500</div></div>
+          <div class="summary-box"><div class="label">PRODUCTION</div><div class="value">75%</div></div>
+          <div class="summary-box"><div class="label">READY DATE</div><div class="value">24 Sep</div></div>
+          <div class="summary-box"><div class="label">DEPOSIT</div><div class="value" style="color:var(--green)">Paid</div></div>
+          <div class="summary-box"><div class="label">BALANCE</div><div class="value">$26,950</div></div>
+          <div class="summary-box"><div class="label">SHIPMENT</div><div class="value">Not Booked</div></div>
+        </div>
+        <div class="card">
+          <div class="timeline">
+            <div class="step done">Deposit</div>
+            <div class="step done">Materials</div>
+            <div class="step current">Production</div>
+            <div class="step">QC</div>
+            <div class="step">Packing</div>
+            <div class="step">Shipping</div>
+          </div>
+        </div>
+
+        <div class="tabs" id="poTabs">
+          <button class="active" data-tab="overview">Overview</button>
+          <button data-tab="productsTab">Products</button>
+          <button data-tab="chatTab">Chat</button>
+          <button data-tab="productionTab">Production</button>
+          <button data-tab="qcTab">QC</button>
+          <button data-tab="docsTab">Documents</button>
+          <button data-tab="paymentTab">Payment</button>
+          <button data-tab="shippingTab">Shipping</button>
+          <button data-tab="claimsTab">Claims</button>
+        </div>
+
+        <div class="poTab active" id="overview">
+          <div class="grid two">
+            <div class="card">
+              <div class="section-title">Order Details</div>
+              <div class="kpi-list">
+                <div class="row"><span>Supplier</span><b>ABC Manufacturing</b></div>
+                <div class="row"><span>Incoterm</span><b>FOB Guangzhou</b></div>
+                <div class="row"><span>Payment Terms</span><b>30% / 70%</b></div>
+                <div class="row"><span>Products</span><b>6 SKUs</b></div>
+                <div class="row"><span>Total Units</span><b>1,450</b></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title">Next Actions</div>
+              <div class="alert"><span class="dot orange"></span><div><b>Supplier reported 6-day delay</b><div class="small">Review new ready date</div></div></div>
+              <div class="alert"><span class="dot blue"></span><div><b>QC booking</b><div class="small">Schedule before 24 Sep</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="poTab" id="productsTab" style="display:none">
+          <div class="card">
+            <table>
+              <thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Price</th><th>Carton</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>SP2018</td><td>750W Jet Water Pump</td><td>100</td><td>$45</td><td>1 pc / carton</td><td><span class="badge blue">Production</span></td></tr>
+                <tr><td>SP2019</td><td>1300W Jet Water Pump</td><td>80</td><td>$57</td><td>1 pc / carton</td><td><span class="badge blue">Production</span></td></tr>
+                <tr><td>SP2040</td><td>Pump Controller</td><td>100</td><td>$12</td><td>10 pcs / carton</td><td><span class="badge green">Ready</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="poTab" id="chatTab" style="display:none">
+          <div class="chat" id="chatBox">
+            <div class="msg them"><b>Supplier</b><br/>Production is now 75% complete. Packing can start next week.</div>
+            <div class="msg me"><b>Importer</b><br/>Please upload photos of the new packaging before packing all units.</div>
+            <div class="msg them"><b>Supplier</b><br/>Uploaded 3 packaging photos. Please confirm.</div>
+            <div class="msg internal"><b>🔒 Internal Note</b><br/>Check carton strength before approving.</div>
+          </div>
+          <div class="chatbar"><input id="chatInput" placeholder="Write a message..."/><button class="btn light">Attach</button><button class="btn primary" onclick="sendMessage()">Send</button></div>
+        </div>
+
+        <div class="poTab" id="productionTab" style="display:none">
+          <div class="grid two">
+            <div class="card">
+              <div class="section-title">Production Update</div>
+              <div class="field"><label>Production progress</label><input type="range" id="prodRange" min="0" max="100" value="75" oninput="prodValue.textContent=this.value+'%'"></div>
+              <h2 id="prodValue">75%</h2>
+              <div class="form-row">
+                <div class="field"><label>Current stage</label><select><option>Production</option><option>Packing</option><option>Ready</option></select></div>
+                <div class="field"><label>Expected ready date</label><input type="date" value="2026-09-24"></div>
+              </div>
+              <div class="field"><label>Comment</label><textarea rows="3">Packing will start next week.</textarea></div>
+              <button class="btn primary">Save Update</button>
+            </div>
+            <div class="card">
+              <div class="section-title">Update History</div>
+              <div class="alert"><span class="dot blue"></span><div><b>75%</b><div class="small">18 Aug - photos uploaded</div></div></div>
+              <div class="alert"><span class="dot blue"></span><div><b>50%</b><div class="small">10 Aug - assembly started</div></div></div>
+              <div class="alert"><span class="dot green"></span><div><b>Materials Ready</b><div class="small">02 Aug</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="poTab" id="qcTab" style="display:none">
+          <div class="card">
+            <div class="section-title">QC Checklist</div>
+            <div class="checklist">
+              <div class="row"><span>Product Appearance</span><span class="badge green">Pass</span></div>
+              <div class="row"><span>Function</span><span class="badge green">Pass</span></div>
+              <div class="row"><span>Accessories</span><span class="badge orange">Review</span></div>
+              <div class="row"><span>Packaging</span><span class="badge green">Pass</span></div>
+              <div class="row"><span>Labels / Manuals</span><span class="badge green">Pass</span></div>
+            </div>
+            <div style="margin-top:14px"><button class="btn primary">Approve</button> <button class="btn light">Request Rework</button> <button class="btn danger">Reject</button></div>
+          </div>
+        </div>
+
+        <div class="poTab" id="docsTab" style="display:none">
+          <div class="card">
+            <div class="section-title">Required Documents</div>
+            <div class="checklist">
+              <div class="row"><span>Commercial Invoice</span><span class="badge green">Received</span></div>
+              <div class="row"><span>Packing List</span><span class="badge green">Received</span></div>
+              <div class="row"><span>Bill of Lading</span><span class="badge orange">Missing</span></div>
+              <div class="row"><span>Certificate of Origin</span><span class="badge green">Received</span></div>
+              <div class="row"><span>Compliance Certificate</span><span class="badge blue">Review</span></div>
+            </div>
+            <button class="btn primary" style="margin-top:14px">Upload Document</button>
+          </div>
+        </div>
+
+        <div class="poTab" id="paymentTab" style="display:none">
+          <div class="grid two">
+            <div class="card"><div class="section-title">Deposit</div><h2>USD 11,550</h2><span class="badge green">Paid</span><div class="small" style="margin-top:10px">30% of order value</div></div>
+            <div class="card"><div class="section-title">Balance</div><h2>USD 26,950</h2><span class="badge orange">Due 24 Sep</span><div style="margin-top:12px"><button class="btn primary">Record Payment</button></div></div>
+          </div>
+        </div>
+
+        <div class="poTab" id="shippingTab" style="display:none">
+          <div class="card">
+            <div class="section-title">Shipping</div>
+            <div class="kpi-list">
+              <div class="row"><span>Container</span><b>Not assigned</b></div>
+              <div class="row"><span>Route</span><b>Guangzhou -> Lyttelton</b></div>
+              <div class="row"><span>Planned ETD</span><b>30 Sep</b></div>
+              <div class="row"><span>Estimated ETA</span><b>19 Oct</b></div>
+              <div class="row"><span>Total CBM</span><b>25.0</b></div>
+            </div>
+            <button class="btn primary">Add to Shipment</button>
+          </div>
+        </div>
+
+        <div class="poTab" id="claimsTab" style="display:none">
+          <div class="card">
+            <div class="section-title">Claims / Issues</div>
+            <p class="small">No open claim for this PO.</p>
+            <button class="btn primary">+ Create Issue</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="supplierDashboard">
+        <div class="page-head"><div><h1>Supplier Dashboard</h1><p>Only the supplier's own orders and actions.</p></div></div>
+        <div class="grid cards">
+          <div class="card metric"><div class="k">NEW RFQS</div><div class="v">2</div></div>
+          <div class="card metric"><div class="k">ORDERS TO CONFIRM</div><div class="v">1</div></div>
+          <div class="card metric"><div class="k">IN PRODUCTION</div><div class="v">5</div></div>
+          <div class="card metric"><div class="k">DOCS MISSING</div><div class="v">2</div></div>
+          <div class="card metric"><div class="k">BUYER MESSAGES</div><div class="v">3</div></div>
+          <div class="card metric"><div class="k">CLAIMS</div><div class="v">1</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="section-title">My Orders</div>
+          <table>
+            <thead><tr><th>PO</th><th>Buyer</th><th>Production</th><th>Ready Date</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr class="clickable" onclick="openOrder()"><td><b>PO-1085</b></td><td>Importer Company</td><td>75%</td><td>24 Sep</td><td><span class="badge blue">Update Production</span></td></tr>
+              <tr><td><b>PO-1079</b></td><td>Importer Company</td><td>100%</td><td>Ready</td><td><span class="badge orange">Upload Documents</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="mobile-nav">
+  <button onclick="showView('dashboard')">Home</button>
+  <button onclick="showView('orders')">Orders</button>
+  <button onclick="openOrder()">PO</button>
+  <button onclick="showView('shipments')">Shipping</button>
+  <button onclick="showView('issues')">Issues</button>
+</div>
+
+<script src="app.js"></script>
+<script src="records.js"></script>
+</body>
+</html>
