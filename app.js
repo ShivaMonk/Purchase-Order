@@ -2,6 +2,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import * as tus from 'https://esm.sh/tus-js-client@4.3.1';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {workflows} from './workflows.js';
+import {mountRFQGrid} from './rfq-grid.js';
 const inviteLink = new URLSearchParams(location.hash.slice(1));
 const invitation = new URLSearchParams(location.search).get('setup')==='1' || inviteLink.get('type')==='recovery';
 const app=document.querySelector('#app'), modal=document.querySelector('#modal'), toast=document.querySelector('#toast');
@@ -61,34 +62,55 @@ async function openRecord(record, kind=record?.kind) {
   if (!record && !suppliers.length) { go('Suppliers'); throw Error('Add a supplier first'); }
   const row = record || {kind,status:statuses[kind][0],currency:'USD',progress:0,amount:0};
   const canWrite = writeKind(kind);
+  const isRFQ = kind==='RFQ';
+  const grid = isRFQ&&record ? await checked(db.rpc('sf21_rfq_grid',{r:row.id})) : {lines:[],version:null};
+  if(isRFQ&&!grid)throw Error('This RFQ is no longer available');
+  const requestEdit=isRFQ&&canWrite&&['Open','Quoted'].includes(row.status);
+  const quoteEdit=isRFQ&&!staff()&&has('quote')&&['Open','Quoted'].includes(row.status)&&grid.lines.length>0;
+  const headerEdit=isRFQ?requestEdit:canWrite;
   const supplierStatuses = {
     PO:[...(has('confirm')?['Confirmed']:[]),...(has('production')?['In Production','QC','Ready to Ship']:[])],
     Shipment:has('shipping')?['Booked','In Transit']:[], Claim:has('claims')?['Reviewing']:[],
   }[kind] || [];
   const allowed = canWrite ? statuses[kind].filter(s=>!['Accepted','Part Paid','Paid'].includes(s)) : supplierStatuses;
   const canUpdateStatus = kind==='Payment' ? !record : (kind!=='RFQ' || row.status!=='Accepted');
-  const editable = canWrite || (!staff() && supplierStatuses.length>0);
+  const editable = isRFQ ? requestEdit||quoteEdit : canWrite || (!staff() && supplierStatuses.length>0);
   const touchesProduction = kind!=='PO' || !canWrite || !record || has('production');
   const hasParent = ['Shipment','Payment','Claim'].includes(kind);
   const field=(name,type='text',disabled=false,attrs='')=>`<input name="${name}" type="${type}" value="${esc(row[name])}" ${disabled?'disabled':''} ${attrs}>`;
   const select=(name,values,current,disabled=false)=>`<select name="${name}" ${disabled?'disabled':''}>${values.map(v=>`<option ${v===current?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
   const viewLegacy=record && (kind!=='Payment'||has('receipt'));
   show(`<div class="head"><h2>${esc(record?`${kind} · ${row.reference}`:`New ${kind}`)}</h2><button data-close>Close</button></div>
-    <form id="recordForm"><div class="row"><label>Reference${field('reference','text',!canWrite,'required')}</label>
+    <form id="recordForm"><div class="row"><label>Reference${field('reference','text',!headerEdit,'required')}</label>
     <label>Supplier<select name="supplier_id" ${record?'disabled':''}>${suppliers.map(s=>`<option value="${s.id}" ${s.id===row.supplier_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label></div>
-    <label>Title${field('title','text',!canWrite,'required')}</label>
-    ${hasParent?`<label>Linked purchase order<select name="sf21_purchase_order" ${canWrite?'':'disabled'}></select></label>`:''}<div class="row">
+    <label>Title${field('title','text',!headerEdit,'required')}</label>
+    ${isRFQ?`<div class="row"><label>Currency${select('currency',['USD','NZD','CNY'],row.currency,!headerEdit||grid.lines.some(line=>line.target!=null||line.price!=null))}</label>
+    <label>Respond by${field('due','date',!headerEdit)}</label></div><p>Status <strong>${esc(row.status)}</strong></p>
+    <label>Notes<textarea name="details" ${headerEdit?'':'disabled'}>${esc(row.details)}</textarea></label>
+    <section class="rfq-products" id="rfq-grid"><h3>Product line items</h3><div data-rfq-lines></div>
+    ${requestEdit?'<button type="button" data-rfq-add>+ Add product</button>':''}<p data-rfq-totals></p></section>`:
+    `${hasParent?`<label>Linked purchase order<select name="sf21_purchase_order" ${canWrite?'':'disabled'}></select></label>`:''}<div class="row">
     <label>Status${select('status',[...new Set([row.status,...allowed])],row.status,!editable||!canUpdateStatus||!touchesProduction)}</label>
     <label>Progress %${field('progress','number',!editable||!touchesProduction,'min="0" max="100" required')}</label></div>
     <div class="row"><label>Amount${field('amount','number',!canWrite||Boolean(row.sf21_source),'min="0" step="0.01" required')}</label>
     <label>Currency${select('currency',['USD','NZD','CNY'],row.currency,!canWrite||Boolean(row.sf21_source))}</label></div>
     <div class="row"><label>Due date${field('due','date',!canWrite)}</label><label>ETA / Ready date${field('eta','date',!editable)}</label></div>
-    <label>Notes<textarea name="details" ${editable?'':'disabled'}>${esc(row.details)}</textarea></label>
-    ${editable?'<button class="primary">Save record</button>':''}</form>
+    <label>Notes<textarea name="details" ${editable?'':'disabled'}>${esc(row.details)}</textarea></label>`}
+    ${editable?`<button type="submit" class="primary">${requestEdit?'Save RFQ':quoteEdit?'Save quotation':'Save record'}</button>`:''}
+    ${isRFQ&&record&&canWrite&&row.status!=='Accepted'?` <button type="button" id="rfq-status">${row.status==='Closed'?'Reopen RFQ':'Close RFQ'}</button>`:''}</form>
     ${record?`<hr><h3>Messages</h3><div id="messages"></div>${has('chat')?'<form id="messageForm"><label>Message<textarea name="body" required maxlength="10000"></textarea></label><button class="primary">Send</button></form>':''}
     <button id="reloadMessages">Refresh messages</button>${viewLegacy?` <button id="legacyDownload">Download V2 attachment</button>`:''}
     <div id="workflows"></div>`:''}`);
   const form=modal.querySelector('#recordForm');
+  const getRFQLines=isRFQ?mountRFQGrid({root:modal.querySelector('#rfq-grid'),lines:grid.lines,currency:form.elements.currency,
+    mode:requestEdit?'request':quoteEdit?'quote':'read',importer:staff(),esc}):null;
+  bind('rfq-status',async()=>{
+    const status=row.status==='Closed'?(grid.lines.some(line=>line.price!=null)?'Quoted':'Open'):'Closed';
+    let update=db.from('records').update({status}).eq('id',row.id);
+    update=row.updated_at?update.eq('updated_at',row.updated_at):update.is('updated_at',null);
+    if(!await checked(update.select('id').maybeSingle()))throw Error('The RFQ changed. Close and reopen it before saving');
+    modal.close();await load();note(`RFQ ${status.toLowerCase()}`);
+  });
   if (hasParent) {
     const supplier=form.elements.supplier_id, order=form.elements.sf21_purchase_order;
     const showOrders=()=>{
@@ -103,10 +125,18 @@ async function openRecord(record, kind=record?.kind) {
   form.onsubmit=action(async event=>{
     event.preventDefault();
     if (!editable) return;
-    const button=form.querySelector('button');
+    const button=form.querySelector('[type=submit]');
     button.disabled=true;
     try {
       const values=Object.fromEntries(new FormData(form));
+      if(isRFQ) {
+        const header=requestEdit?{...values,currency:form.elements.currency.value}:null;
+        const saved=await checked(db.rpc('sf21_save_rfq_grid',{r:row.id||null,header,lines:getRFQLines(),expected:grid.version,record_time:row.updated_at||null}));
+        await load();
+        await openRecord(records.find(item=>item.id===saved),'RFQ');
+        note(quoteEdit?'Quotation saved':'RFQ saved');
+        return;
+      }
       if (canWrite) {
         if ('amount' in values) values.amount ||= '0';
         if ('progress' in values) values.progress=Number(values.progress);

@@ -286,11 +286,13 @@ export function workflows({db, tus, url, esc, checked, action, note, current, sh
         root.insertAdjacentHTML('beforeend',`<p>${esc(r.currency)} ${money(paid)} paid · ${money(cents(r.amount)-paid)} due</p>`);
       } else root.insertAdjacentHTML('beforeend','<p>Legacy payment status retained. This record has no itemized ledger.</p>');
     }
-    const categories={PO:['item'],RFQ:['item','price'],Shipment:['vessel','container'],Claim:['claim'],Payment:['payment','payment_confirm']}[r.kind]||[];
+    const categories={PO:['item'],Shipment:['vessel','container'],Claim:['claim'],Payment:['payment','payment_confirm']}[r.kind]||[];
     for (const c of categories) renderEntries(root,r,c,entries,()=>refreshRecord(r,root));
     if(r.kind==='Shipment') await bookings(root,r,entries);
     if(r.kind==='Claim') await settlements(root,r,entries);
-    if(r.kind==='RFQ' && r.status==='Quoted' && staff() && permitted('approve')) {
+    const items=entries.filter(e=>e.category==='item');
+    if(r.kind==='RFQ' && r.status==='Quoted' && staff() && permitted('approve') &&
+        items.length && items.every(item=>entries.some(e=>e.category==='price'&&e.entry_key===item.entry_key))) {
       root.insertAdjacentHTML('beforeend','<form data-convert><label>New PO reference<input name="reference" required></label><button class="primary">Accept and create PO</button></form>');
       one('[data-convert]',root).onsubmit=action(async e=>{
         e.preventDefault();
